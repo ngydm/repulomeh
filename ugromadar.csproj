@@ -12,6 +12,7 @@
     <None Remove="bee_PNG74736.png" />
     <None Remove="Brick.jpg" />
     <None Remove="pixellandscape.jpg" />
+    <None Remove="rainybackgroundforflap.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +20,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="pixellandscape.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="rainybackgroundforflap.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

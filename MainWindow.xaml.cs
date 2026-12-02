@@ -1,4 +1,5 @@
-﻿using System.Security.AccessControl;
+﻿using System.IO.Pipelines;
+using System.Security.AccessControl;
 using System.Text;
 using System.Timers;
 using System.Windows;
@@ -19,131 +20,247 @@ namespace ugromadar
     /// </summary>
     public partial class MainWindow : Window
     {
+        private readonly DispatcherTimer gametimer;
+        private readonly Random random = new();
+
         private double fallingSpeed = 1.5;
         private double gravity = 0.20;      
-        private double jumpStrength = -5;
+        private double jumpStrength = -4;
         private int score = 0;
         private DispatcherTimer timer;
+        private int spawnTickCounter = 30;
+        private const int SpawnIntervalTicks = 35;
+        private bool isGameOver = false;
         public MainWindow()
         {
 
             InitializeComponent();
-            this.Focusable = true;
-            this.Focus();
-            timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromMilliseconds(10);
-            timer.Tick += Timer_Tick;
+            Focusable = true;
+            Focus();
+            
+
+            gametimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(20)
+            };
+            gametimer.Tick += Timer_Tick;
         }
-        
+
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
-            // Check if Space key is pressed
-            if (e.Key == Key.Space)
+            if (e.Key == Key.Space && !e.IsRepeat && !isGameOver)
             {
+
                 e.Handled = true;
                 fallingSpeed = jumpStrength;
 
-                timer.Start();
-                double fel = Canvas.GetTop(bee);
-
-                Canvas.SetTop(bee, fel);
-
-
-            }
-            
-        }
-        private void Timer_Tick(object? sender, EventArgs e)
-        {
-            Collisioncheck();
-            PipeMove();
-
-        }
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            
-        }
-
-        private void Collisioncheck()
-        {
-            
-            double Pozicio =Canvas.GetTop(bee);
-
-
-            fallingSpeed += gravity;
-            if (fallingSpeed > 12)
-            {
-                fallingSpeed = 12;
-            }
-            double frisstes = Pozicio + fallingSpeed;
-            Canvas.SetTop(bee, frisstes);
-
-            if (Pozicio <= 0 || Pozicio >= 300)
-            {
-                timer.Stop();
-                MessageBox.Show("Game Over");
-
-            }
-
-        }
-        private void PipeMove()
-        {
-            double pipe1Poz = Canvas.GetLeft(pipefent);
-            double PipeMoveSpeed = 2;
-
-            Canvas.SetLeft(pipefent, pipe1Poz + PipeMoveSpeed);
-            Canvas.SetLeft(pipelent, pipe1Poz + PipeMoveSpeed);
-            double BeePoz = Canvas.GetTop(bee);
-            tbcheck.Text = BeePoz.ToString("0.0") + pipe1Poz.ToString();
-            if (pipe1Poz <= 700 && pipe1Poz >= 570)
-            {
-                if (BeePoz <= 100 || BeePoz >= 200)
+                if (!gametimer.IsEnabled)
                 {
-                    timer.Stop();
-                    MessageBox.Show("Game Over");
+                    gametimer.Start();
                 }
             }
-            if (pipe1Poz == 650)
+        }
+
+        private async void Timer_Tick(object? sender, EventArgs e)
+        {
+            if (isGameOver)
             {
-                score++;
-                tbscore.Text = "Pontszám:0" + score.ToString();
+                return;
             }
 
-            if (pipe1Poz == 280)
+
+            UpdateBee();
+            UpdateBee();
+            SpawnObstaclesPeriodically();
+            MoveObstacles();
+
+            if (HasHitBoundary() || CheckObstacleCollision())
             {
-                SpawnObstacle();
+                await TriggerGameOverAsync();
             }
         }
 
-            private void SpawnObstacle()
+        private void UpdateBee()
+        {
+            double Top = Canvas.GetTop(bee);
+            if (double.IsNaN(Top))
             {
-                Rectangle fent = new Rectangle();
-                fent.Width = 80;
-                fent.Height = 190;
-                fent.Fill = Brushes.DarkGreen;
-                fent.Stroke = Brushes.Black;
-                fent.Name = "fent";
+                Top = 120;
+            }
 
+            fallingSpeed += gravity;
+            if (fallingSpeed > 7)
+            {
+                fallingSpeed = 7;
+            }
 
-            Canvas.SetLeft(fent, -40);
-                Canvas.SetBottom(fent, 250); 
-
-            Rectangle lent = new Rectangle();
-            lent.Width = 80;
-            lent.Height = 190;
-            lent.Fill = Brushes.DarkGreen;
-            lent.Stroke = Brushes.Black;
-            lent.Name = "lent";
-
-
-            Canvas.SetLeft(lent, -40);
-            Canvas.SetTop(lent, 250);
-
-
-            palya.Children.Add(fent);
-            palya.Children.Add(lent);
+            Top += fallingSpeed;
+            Canvas.SetTop(bee, Top);
+            tbcheck.Text = fallingSpeed.ToString("0.0");
         }
 
-         
+        private void SpawnObstaclesPeriodically()
+        {
+            spawnTickCounter++;
+            if (spawnTickCounter >= SpawnIntervalTicks)
+            {
+                spawnTickCounter = 0;
+                SpawnObstaclePair();
+            }
+        }
+
+        private void SpawnObstaclePair()
+        {
+            double canvasHeight = palya.Height;
+            double gapHeight = 110;
+            double pipeWidth = 80;
+            double minPipeHeight = 35;
+
+            double maxTopHeight = canvasHeight - gapHeight - minPipeHeight;
+            double topHeight = random.Next((int)minPipeHeight, (int)Math.Max(minPipeHeight + 1, maxTopHeight));
+            double bottomTop = topHeight + gapHeight;
+            double bottomHeight = Math.Max(0, canvasHeight - bottomTop);
+
+            Rectangle topPipe = CreatePipeRectangle(pipeWidth, topHeight, 0, 0);
+            Rectangle bottomPipe = CreatePipeRectangle(pipeWidth, bottomHeight, 0, bottomTop);
+
+            palya.Children.Add(topPipe);
+            palya.Children.Add(bottomPipe);
+        }
+
+        private static Rectangle CreatePipeRectangle(double width, double height, double left, double top)
+        {
+            Rectangle rect = new()
+            {
+                Width = width,
+                Height = height,
+                Fill = Brushes.DarkGreen,
+                Stroke = Brushes.Black,
+                StrokeThickness = 1,
+                Tag = "obstacle"
+            };
+            Canvas.SetLeft(rect, left-80);
+            Canvas.SetTop(rect, top);
+            return rect;
+        }
+
+        private void MoveObstacles()
+        {
+            for (int i = palya.Children.Count - 1; i >= 0; i--)
+            {
+                if (palya.Children[i] is Rectangle rect && rect.Tag as string == "obstacle")
+                {
+                    double Left = Canvas.GetLeft(rect);
+                    if (double.IsNaN(Left))
+                    {
+                        Left = 0;
+                    }
+
+                    Left += 10;
+                    Canvas.SetLeft(rect, Left);
+
+                    if (Left < -rect.Width - 20)
+                    {
+                        palya.Children.RemoveAt(i);
+                    }
+                }
+            }
+        }
+
+        private bool HasHitBoundary()
+        {
+            double top = Canvas.GetTop(bee);
+            if (double.IsNaN(top))
+            {
+                top = 0;
+            }
+
+            double beeHeight = bee.ActualHeight > 0 ? bee.ActualHeight : bee.Height;
+            return top <= 0 || (top + beeHeight) >= palya.Height;
+        }
+
+        private bool CheckObstacleCollision()
+        {
+            Rect beeRect = GetElementBounds(bee, palya);
+            beeRect.Inflate(-4, -8);
+
+            foreach (var child in palya.Children)
+            {
+                if (child is Rectangle rect && rect.Tag as string == "obstacle")
+                {
+                    Rect obstacleRect = GetElementBounds(rect, palya);
+                    if (beeRect.IntersectsWith(obstacleRect))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static Rect GetElementBounds(FrameworkElement element, Canvas canvas)
+        {
+            double left = Canvas.GetLeft(element);
+            double top = Canvas.GetTop(element);
+
+            if (double.IsNaN(left)) left = 0;
+            if (double.IsNaN(top)) top = 0;
+
+            if (element.Parent is FrameworkElement parent && !ReferenceEquals(parent, canvas))
+            {
+                Point offset = parent.TranslatePoint(new Point(0, 0), canvas);
+                left += offset.X;
+                top += offset.Y;
+            }
+
+            double width = element.ActualWidth > 0 ? element.ActualWidth : element.Width;
+            double height = element.ActualHeight > 0 ? element.ActualHeight : element.Height;
+
+            return new Rect(left, top, Math.Max(0, width), Math.Max(0, height));
+        }
+
+        private async Task TriggerGameOverAsync()
+        {
+            isGameOver = true;
+            gametimer.Stop();
+
+            await Task.Delay(350);
+            MessageBox.Show("Game Over");
+        }
+        private void SetBackground(string relativePath)
+        {
+            MainBackground.Source = new BitmapImage(new Uri("/" + relativePath.TrimStart('/'), UriKind.Relative));
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            SetBackground("pixellandscape.jpg");
+            kodOverlay.Visibility = Visibility.Collapsed;
+            Alap.IsEnabled = false;
+            Eso.IsEnabled = true;
+            Kod.IsEnabled = true;
+        }
+
+        private void Button_Click_1(object sender, RoutedEventArgs e)
+        {
+            SetBackground("rainybackgroundforflap.png");
+            kodOverlay.Visibility = Visibility.Collapsed;
+            Alap.IsEnabled = true;
+            Eso.IsEnabled = false;
+            Kod.IsEnabled = true;
+
+            
+        }
+
+        private void Button_Click_2(object sender, RoutedEventArgs e)
+        {
+            kodOverlay.Visibility = Visibility.Visible;
+            Alap.IsEnabled = true;
+            Eso.IsEnabled = true;
+            Kod.IsEnabled = false;
+        }
+
     }
 }

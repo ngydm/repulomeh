@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ugromadar"
         mc:Ignorable="d"
-        Title="MainWindow" Height="510" Width="850"
+        Title="MainWindow" Height="530" Width="850"
         KeyDown="Window_KeyDown">
     <Grid>
         <Grid>
@@ -15,27 +15,39 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Image Grid.Row="1" Source="/pixellandscape.jpg" Stretch="UniformToFill" />
-            <Canvas Grid.Row="1"  >
+            <Image x:Name="MainBackground" Grid.Row="1" Source="/pixellandscape.jpg" Stretch="UniformToFill" Cursor="Cross" />
+            <Canvas  Grid.Row="1"  >
                 <Canvas x:Name="palya"  Height="350" Width="800">
 
-                    <Button x:Name="bee" FontSize="25" HorizontalAlignment="Left" VerticalAlignment="Top" Height="50" Width="56" Canvas.Left="650" Canvas.Top="120" >
-                        <Button.Content>
-                            <Image Source="/bee_PNG74736.png" Width="56"/>
-                        </Button.Content>
-                    </Button>
-
-                    <Rectangle x:Name="pipefent" Height="190" Stroke="Black" Fill="DarkGreen"  Width="80" Canvas.Left="0" Canvas.Bottom="250"/>
-                    <Rectangle x:Name="pipelent" Height="190" Stroke="Black" Fill="DarkGreen" Width="80" HorizontalAlignment="Center" Canvas.Left="0" Canvas.Top="250" VerticalAlignment="Center" />
+                    <Image x:Name="bee" Source="/bee_PNG74736.png"  HorizontalAlignment="Left" VerticalAlignment="Top" Height="50" Width="56" Canvas.Left="650" Canvas.Top="120" />
 
                 </Canvas>
+                <Rectangle x:Name="kodOverlay"
+               Width="850"
+               Height="350"
+               Visibility="Collapsed"
+               IsHitTestVisible="False">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FFC5C9D0" Offset="0.0" />
+                            <GradientStop Color="#FFC5C9D0" Offset="0.45" />
+                            <GradientStop Color="#99C5C9D0" Offset="0.75" />
+                            <GradientStop Color="#44C5C9D0" Offset="0.85" />
+                            <GradientStop Color="#00C5C9D0" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
                 <TextBlock x:Name="tbcheck" Height="60" Canvas.Left="719" TextWrapping="Wrap"  Canvas.Top="305" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                 <TextBlock x:Name="tbscore" Text="Pontszám:0" Height="60" Canvas.Left="719" TextWrapping="Wrap" Canvas.Top="245" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
             </Canvas>
             <Image Grid.Row="0" Source="Brick.jpg" Stretch="UniformToFill" />
             <Image Grid.Row="2" Source="Brick.jpg" Stretch="UniformToFill" />
+            <Button x:Name="Alap" Grid.Row="2" Content="Alap" HorizontalAlignment="Left" Width="100" Height="60" Background="#FF14A500" FontSize="20" Margin="10,17,0,17" Click="Button_Click" IsEnabled="False"/>
+            <Button x:Name="Eso" Grid.Row="2" Content="Eső" HorizontalAlignment="Left" Width="100" Height="60" Background="#FF0F08E2" FontSize="20"  Margin="160,17,0,17" Foreground="#FFCECECE" Click="Button_Click_1" />
+            <Button x:Name="Kod" Grid.Row="2" Content="Kőd" HorizontalAlignment="Left" Width="100" Height="60" Background="#FFBDBDBD" FontSize="20" Margin="310,17,0,17" Click="Button_Click_2" />
         </Grid>
+
 
 
 
