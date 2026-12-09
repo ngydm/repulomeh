@@ -23,12 +23,16 @@ namespace ugromadar
         private readonly DispatcherTimer gametimer;
         private readonly Random random = new();
 
+        private const double DefajumpStrength = -4;
+        private const double RainyjumpStength = -2;
+
         private double fallingSpeed = 1.5;
         private double gravity = 0.20;      
         private double jumpStrength = -4;
-        private int score = 0;
+
+        private int score = -2;
         private DispatcherTimer timer;
-        private int spawnTickCounter = 30;
+        private int spawnTickCounter = 20;
         private const int SpawnIntervalTicks = 35;
         private bool isGameOver = false;
         public MainWindow()
@@ -47,7 +51,7 @@ namespace ugromadar
         }
 
 
-        private void Window_KeyDown(object sender, KeyEventArgs e)
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Space && !e.IsRepeat && !isGameOver)
             {
@@ -58,6 +62,7 @@ namespace ugromadar
                 if (!gametimer.IsEnabled)
                 {
                     gametimer.Start();
+                    Reset.IsEnabled = true;
                 }
             }
         }
@@ -97,7 +102,6 @@ namespace ugromadar
 
             Top += fallingSpeed;
             Canvas.SetTop(bee, Top);
-            tbcheck.Text = fallingSpeed.ToString("0.0");
         }
 
         private void SpawnObstaclesPeriodically()
@@ -127,6 +131,8 @@ namespace ugromadar
 
             palya.Children.Add(topPipe);
             palya.Children.Add(bottomPipe);
+            score++;
+            tbscore.Text = "Pontszám: "+score.ToString();
         }
 
         private static Rectangle CreatePipeRectangle(double width, double height, double left, double top)
@@ -138,6 +144,7 @@ namespace ugromadar
                 Fill = Brushes.DarkGreen,
                 Stroke = Brushes.Black,
                 StrokeThickness = 1,
+
                 Tag = "obstacle"
             };
             Canvas.SetLeft(rect, left-80);
@@ -238,6 +245,7 @@ namespace ugromadar
         {
             SetBackground("pixellandscape.jpg");
             kodOverlay.Visibility = Visibility.Collapsed;
+            jumpStrength = DefajumpStrength;
             Alap.IsEnabled = false;
             Eso.IsEnabled = true;
             Kod.IsEnabled = true;
@@ -247,6 +255,7 @@ namespace ugromadar
         {
             SetBackground("rainybackgroundforflap.png");
             kodOverlay.Visibility = Visibility.Collapsed;
+            jumpStrength = RainyjumpStength;
             Alap.IsEnabled = true;
             Eso.IsEnabled = false;
             Kod.IsEnabled = true;
@@ -262,5 +271,31 @@ namespace ugromadar
             Kod.IsEnabled = false;
         }
 
+        private void Button_Click_3(object sender, RoutedEventArgs e)
+        {
+            gametimer.Stop();
+            isGameOver = false;
+
+            fallingSpeed = 1.5;
+            score = -2;
+            spawnTickCounter = 20;
+            tbscore.Text = "Pontszám: " + score.ToString();
+
+            for (int i = palya.Children.Count - 1; i >= 0; i--)
+            {
+                if (palya.Children[i] is Rectangle rect && rect.Tag as string == "obstacle")
+                {
+                    palya.Children.RemoveAt(i);
+                }
+            }
+
+            Canvas.SetTop(bee, 120);
+
+            Alap.IsEnabled = true;
+            Eso.IsEnabled = true;
+            Kod.IsEnabled = true;
+            Reset.IsEnabled = false;
+
+        }
     }
 }

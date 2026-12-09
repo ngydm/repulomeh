@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:ugromadar"
         mc:Ignorable="d"
         Title="MainWindow" Height="530" Width="850"
-        KeyDown="Window_KeyDown">
+        KeyDown="Window_PreviewKeyDown">
     <Grid>
         <Grid>
             <Grid.RowDefinitions>
@@ -38,7 +38,7 @@
                     </Rectangle.Fill>
                 </Rectangle>
                 <TextBlock x:Name="tbcheck" Height="60" Canvas.Left="719" TextWrapping="Wrap"  Canvas.Top="305" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                <TextBlock x:Name="tbscore" Text="Pontszám:0" Height="60" Canvas.Left="719" TextWrapping="Wrap" Canvas.Top="245" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <TextBlock x:Name="tbscore" Text="Pontszám" Height="82" Canvas.Left="355" TextWrapping="Wrap" Width="170" HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="25"/>
 
             </Canvas>
             <Image Grid.Row="0" Source="Brick.jpg" Stretch="UniformToFill" />
@@ -46,6 +46,7 @@
             <Button x:Name="Alap" Grid.Row="2" Content="Alap" HorizontalAlignment="Left" Width="100" Height="60" Background="#FF14A500" FontSize="20" Margin="10,17,0,17" Click="Button_Click" IsEnabled="False"/>
             <Button x:Name="Eso" Grid.Row="2" Content="Eső" HorizontalAlignment="Left" Width="100" Height="60" Background="#FF0F08E2" FontSize="20"  Margin="160,17,0,17" Foreground="#FFCECECE" Click="Button_Click_1" />
             <Button x:Name="Kod" Grid.Row="2" Content="Kőd" HorizontalAlignment="Left" Width="100" Height="60" Background="#FFBDBDBD" FontSize="20" Margin="310,17,0,17" Click="Button_Click_2" />
+            <Button x:Name="Reset" Grid.Row="2" Content="Reset" HorizontalAlignment="Left" Width="100" Height="60" Background="Red" FontSize="20" Margin="460,17,0,17" Click="Button_Click_3" IsEnabled="False" />
         </Grid>
 
 
